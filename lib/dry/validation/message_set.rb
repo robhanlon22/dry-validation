@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "dry/schema/constants"
 require "dry/validation/constants"
 
 module Dry
