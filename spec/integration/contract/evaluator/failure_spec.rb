@@ -66,6 +66,14 @@ RSpec.describe Dry::Validation::Evaluator do
     end
   end
 
+  it "includes failures added after reading an empty hash" do
+    contract_class.rule(:email) do
+      key.failure("is invalid") if result.errors.to_h.empty?
+    end
+
+    expect(contract.(email: "foo").errors.to_h).to eql(email: ["is invalid"])
+  end
+
   context "setting base failures" do
     before do
       contract_class.rule(:email) do
