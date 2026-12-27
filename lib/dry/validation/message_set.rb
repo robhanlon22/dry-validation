@@ -25,7 +25,7 @@ module Dry
       # @api private
       def initialize(messages, options = EMPTY_HASH)
         @locale = options[:locale]
-        @source_messages = options.fetch(:source) { messages.dup }
+        @source_messages = messages.dup
         super
       end
 
@@ -38,8 +38,8 @@ module Dry
         return self if new_options.empty? && other.eql?(messages)
 
         self.class.new(
-          other | select { |err| err.is_a?(Message) },
-          options.merge(source: source_messages, **new_options)
+          other | source_messages.grep(Message),
+          options.merge(new_options)
         ).freeze
       end
 
@@ -90,10 +90,10 @@ module Dry
       # A rule can read the hash before the result is finalized. Resolve messages
       # before dry-schema combines them, keeping the originals for other locales.
       def messages_map(messages = self.messages)
-        source_messages.select { |err| err.respond_to?(:evaluate) }.each do |err|
-          idx = messages.index(err) || source_messages.index(err)
-          msg = err.evaluate(locale: locale, full: options[:full])
-          messages[idx] = msg
+        messages.each_with_index do |message, index|
+          next unless message.respond_to?(:evaluate)
+
+          messages[index] = message.evaluate(locale: locale, full: options[:full])
         end
         super
       end
